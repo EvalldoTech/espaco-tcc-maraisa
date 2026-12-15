@@ -1,0 +1,1466 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Espaço TCC • Dra. Maraísa</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            sand: '#FAF8F5',
+            sage: {
+              DEFAULT: '#2E6F65',
+              dark: '#23564E',
+              soft: '#E8F3F1'
+            },
+            coral: {
+              DEFAULT: '#D9534F',
+              dark: '#B83D39',
+              soft: '#FDF2F2'
+            },
+            gold: {
+              DEFAULT: '#E09F3E',
+              soft: '#FEF7EC'
+            },
+            ink: '#1E293B'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF8F5;
+      color: #1E293B;
+      font-family: 'Inter', system-ui, sans-serif;
+      transition: font-size 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Modo 60+ Sênior: Tipografia e alvos de toque ampliados */
+    body.mode-senior {
+      font-size: 1.18rem;
+    }
+    body.mode-senior .text-xs {
+      font-size: 0.95rem;
+    }
+    body.mode-senior .text-sm {
+      font-size: 1.08rem;
+    }
+    body.mode-senior button,
+    body.mode-senior input,
+    body.mode-senior textarea,
+    body.mode-senior select {
+      min-height: 48px;
+    }
+
+    /* Animação do Círculo de Respiração 4-2-6 */
+    .breath-orb {
+      transition: transform 4s cubic-bezier(0.4, 0, 0.2, 1), background-color 1s ease, box-shadow 1s ease;
+    }
+    .breath-inhale {
+      transform: scale(1.38);
+      background-color: #2E6F65;
+      box-shadow: 0 0 36px rgba(46, 111, 101, 0.35);
+    }
+    .breath-hold {
+      transform: scale(1.38);
+      background-color: #3A8579;
+      box-shadow: 0 0 42px rgba(46, 111, 101, 0.45);
+    }
+    .breath-exhale {
+      transform: scale(1);
+      background-color: #E09F3E;
+      box-shadow: 0 0 20px rgba(224, 159, 62, 0.28);
+    }
+
+    input[type="range"] {
+      accent-color: #2E6F65;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ======================================================================= -->
+  <!-- BARRA SUPERIOR FIXA — CHAVE DE ALTERNÂNCIA DE PERFIL (ROLEPLAY)         -->
+  <!-- ======================================================================= -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- Marca Clínica -->
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-sage text-white flex items-center justify-center font-extrabold text-lg shadow-sm shrink-0">
+            TCC
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold text-ink leading-tight">
+              Espaço TCC <span class="text-sage">• Dra. Maraísa</span>
+            </h1>
+            <p class="text-xs sm:text-sm text-slate-500 font-medium">Terapia Cognitivo-Comportamental</p>
+          </div>
+        </div>
+
+        <!-- Badge Indicador de Modo (Mobile) -->
+        <span id="modeIndicatorMobile" class="lg:hidden inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-sage-soft text-sage-dark border border-sage/20">
+          Adulto
+        </span>
+      </div>
+
+      <!-- Seletor Principal de Roleplay + Indicador Desktop -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div class="grid grid-cols-2 p-1 rounded-2xl bg-sand border border-slate-200 w-full sm:w-auto" role="tablist" aria-label="Alternar visão entre psicóloga e paciente">
+          <button type="button" id="roleBtnTherapist" onclick="switchRole('therapist')"
+            class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-sage text-white shadow-sm">
+            👩‍⚕️ Visão Dra. Maraísa (Consultório)
+          </button>
+          <button type="button" id="roleBtnPatient" onclick="switchRole('patient')"
+            class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all text-slate-600 hover:text-ink">
+            🧑 Visão do Paciente (App)
+          </button>
+        </div>
+
+        <span id="modeIndicatorDesktop" class="hidden lg:inline-flex items-center px-3.5 py-2 rounded-2xl text-xs font-bold bg-sage-soft text-sage-dark border border-sage/20">
+          Modo: Adulto
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- CONTEÚDO PRINCIPAL                                                      -->
+  <!-- ======================================================================= -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
+
+    <!-- ===================================================================== -->
+    <!-- TELA 1: VISÃO DRA. MARAÍSA (PAINEL DE CONFIGURAÇÃO CLÍNICA)           -->
+    <!-- ===================================================================== -->
+    <section id="viewTherapist" class="space-y-6">
+
+      <!-- Cartão Principal de Configuração -->
+      <div class="bg-white rounded-[18px] p-5 sm:p-7 border border-slate-200 shadow-sm space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-sage">Painel da Psicóloga</span>
+            <h2 class="text-xl font-extrabold text-ink">Configurar Plano do Paciente</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              Personalize a idade, escolha os módulos ativos e escreva o cartão de enfrentamento para a sessão.
+            </p>
+          </div>
+          <button type="button" onclick="resetDemoState()"
+            class="self-start sm:self-auto px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors">
+            Restaurar Exemplo Inicial
+          </button>
+        </div>
+
+        <!-- 1. Nome do Paciente -->
+        <div class="space-y-2">
+          <label for="cfgPatientName" class="block text-sm font-bold text-ink">
+            Nome do Paciente
+          </label>
+          <input type="text" id="cfgPatientName" value="Evaldo" oninput="syncConfigFromInputs()"
+            placeholder="Digite o nome do paciente..."
+            class="w-full sm:max-w-md px-4 py-3 rounded-[14px] border border-slate-300 bg-sand/50 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-sage" />
+        </div>
+
+        <!-- 2. Seletor de Faixa Etária / Modo Visual -->
+        <div class="space-y-2.5">
+          <label class="block text-sm font-bold text-ink">
+            Faixa Etária / Modo Visual (Adapta linguagem e interface)
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <button type="button" onclick="selectAgeMode('kids')" id="ageCard-kids"
+              class="p-4 rounded-[16px] border-2 text-left transition-all border-slate-200 bg-sand/40 hover:border-sage/50">
+              <div class="font-extrabold text-sm text-ink">🧸 Modo Kids</div>
+              <p class="text-xs text-slate-500 mt-1">Infantil • Emocionário visual e Estrelas de Coragem</p>
+            </button>
+
+            <button type="button" onclick="selectAgeMode('adult')" id="ageCard-adult"
+              class="p-4 rounded-[16px] border-2 text-left transition-all border-sage bg-sage-soft/70 shadow-sm">
+              <div class="font-extrabold text-sm text-sage-dark">🧑 Modo Adulto</div>
+              <p class="text-xs text-slate-600 mt-1">Padrão • Formulário ABC completo e balança racional</p>
+            </button>
+
+            <button type="button" onclick="selectAgeMode('senior')" id="ageCard-senior"
+              class="p-4 rounded-[16px] border-2 text-left transition-all border-slate-200 bg-sand/40 hover:border-sage/50">
+              <div class="font-extrabold text-sm text-ink">👓 Modo 60+ Sênior</div>
+              <p class="text-xs text-slate-500 mt-1">Texto ampliado, botões maiores e passos acolhedores</p>
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. Kits Rápidos ("Assinatura da Maraísa") + Checkboxes dos Módulos -->
+        <div class="space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <label class="block text-sm font-bold text-ink">
+              Kits Rápidos ("Assinatura da Dra. Maraísa") & Módulos Ativos
+            </label>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="applyKit('anxiety')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-sage-soft text-sage-dark hover:bg-sage hover:text-white transition-colors">
+                Kit Ansiedade
+              </button>
+              <button type="button" onclick="applyKit('depression')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-sage-soft text-sage-dark hover:bg-sage hover:text-white transition-colors">
+                Kit Depressão
+              </button>
+              <button type="button" onclick="applyKit('decisions')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-sage-soft text-sage-dark hover:bg-sage hover:text-white transition-colors">
+                Kit Foco & Decisões
+              </button>
+              <button type="button" onclick="applyKit('all')" class="px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition-colors">
+                Completo
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            <label class="flex items-start gap-3 p-3.5 rounded-[14px] border border-slate-200 bg-sand/40 cursor-pointer hover:border-sage/50">
+              <input type="checkbox" id="modSos" checked onchange="syncModulesFromCheckboxes()" class="mt-1 w-4 h-4 accent-sage" />
+              <div>
+                <span class="block text-sm font-bold text-ink">🆘 Botão SOS & Kit de Crise Offline</span>
+                <span class="text-xs text-slate-500">Cartão âncora, respiração 4-2-6 e aterramento 5-4-3-2-1</span>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-3.5 rounded-[14px] border border-slate-200 bg-sand/40 cursor-pointer hover:border-sage/50">
+              <input type="checkbox" id="modDecisions" checked onchange="syncModulesFromCheckboxes()" class="mt-1 w-4 h-4 accent-sage" />
+              <div>
+                <span class="block text-sm font-bold text-ink">⚖️ Tomada de Decisões (Balança + E Se?)</span>
+                <span class="text-xs text-slate-500">Prós e contras com peso + descatastrofização em 3 perguntas</span>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-3.5 rounded-[14px] border border-slate-200 bg-sand/40 cursor-pointer hover:border-sage/50">
+              <input type="checkbox" id="modAbc" checked onchange="syncModulesFromCheckboxes()" class="mt-1 w-4 h-4 accent-sage" />
+              <div>
+                <span class="block text-sm font-bold text-ink">🧠 Registro ABC & Pensamentos</span>
+                <span class="text-xs text-slate-500">Emocionário (Kids) ou RPD com Distorções Cognitivas (Adulto/60+)</span>
+              </div>
+            </label>
+
+            <label class="flex items-start gap-3 p-3.5 rounded-[14px] border border-slate-200 bg-sand/40 cursor-pointer hover:border-sage/50">
+              <input type="checkbox" id="modSport" checked onchange="syncModulesFromCheckboxes()" class="mt-1 w-4 h-4 accent-sage" />
+              <div>
+                <span class="block text-sm font-bold text-ink">🎯 Desenvolvimento & Metas SPORT</span>
+                <span class="text-xs text-slate-500">Pontos fortes (CT-R) e pequenos passos semanais</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- 4. Cartão de Enfrentamento da Dra. Maraísa -->
+        <div class="space-y-2.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <label for="cfgCopingCard" class="block text-sm font-bold text-ink">
+              Cartão de Enfrentamento da Dra. Maraísa (Exibido no botão SOS)
+            </label>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="setCopingSuggestion(0)" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-sand border border-slate-200 hover:border-sage text-slate-700">
+                Sugestão Ansiedade
+              </button>
+              <button type="button" onclick="setCopingSuggestion(1)" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-sand border border-slate-200 hover:border-sage text-slate-700">
+                Sugestão Pensamentos
+              </button>
+              <button type="button" onclick="setCopingSuggestion(2)" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-sand border border-slate-200 hover:border-sage text-slate-700">
+                Sugestão Infantil
+              </button>
+            </div>
+          </div>
+          <textarea id="cfgCopingCard" rows="3" oninput="syncConfigFromInputs()"
+            class="w-full px-4 py-3 rounded-[14px] border border-slate-300 bg-sand/50 text-sm focus:outline-none focus:ring-2 focus:ring-sage">Respire devagar. Esse pico de ansiedade é apenas um alarme falso do corpo e vai passar em alguns minutos. Você está seguro agora.</textarea>
+        </div>
+
+        <!-- Botão Principal de Ação -->
+        <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-100">
+          <span class="text-xs text-slate-500">
+            Todas as alterações são salvas automaticamente neste navegador.
+          </span>
+          <button type="button" onclick="saveAndOpenPatientView()"
+            class="w-full sm:w-auto px-6 py-4 rounded-[16px] bg-sage hover:bg-sage-dark text-white font-extrabold text-sm sm:text-base shadow-md transition-all">
+            Salvar Configuração e Abrir Visão do Paciente →
+          </button>
+        </div>
+      </div>
+
+      <!-- Caixa de Entrada: Registros Recebidos do Paciente -->
+      <div class="bg-white rounded-[18px] p-5 sm:p-7 border border-slate-200 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="text-lg font-extrabold text-ink">📥 Registros Recebidos do Paciente</h3>
+            <p class="text-xs sm:text-sm text-slate-500">
+              Resumos enviados a partir da Visão do Paciente para discussão em sessão.
+            </p>
+          </div>
+          <button type="button" onclick="clearInbox()" class="text-xs font-bold text-coral hover:underline">
+            Limpar caixa
+          </button>
+        </div>
+
+        <div id="therapistInboxList" class="space-y-3">
+          <!-- Renderizado via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TELA 2: VISÃO DO PACIENTE (EXPERIÊNCIA ADAPTATIVA)                    -->
+    <!-- ===================================================================== -->
+    <section id="viewPatient" class="hidden space-y-6">
+
+      <!-- Cabeçalho Personalizado do Paciente -->
+      <div class="bg-white rounded-[18px] p-5 sm:p-6 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span id="patientGreetingBadge" class="inline-block text-xs font-bold uppercase tracking-wider text-sage mb-1">
+            Acompanhamento TCC • Dra. Maraísa
+          </span>
+          <h2 id="patientGreetingTitle" class="text-xl sm:text-2xl font-extrabold text-ink">
+            Olá, Evaldo!
+          </h2>
+          <p id="patientGreetingSub" class="text-xs sm:text-sm text-slate-600 mt-1">
+            Este é o seu espaço seguro entre sessões. Escolha uma ferramenta abaixo no seu ritmo.
+          </p>
+        </div>
+
+        <!-- Contador de Estrelas de Coragem (Visível no Modo Kids) -->
+        <div id="kidsStarsWidget" class="hidden items-center gap-3 px-4 py-3 rounded-[16px] bg-gold-soft border border-gold/40 self-start sm:self-auto">
+          <span class="text-2xl">⭐</span>
+          <div>
+            <div class="text-xs font-bold uppercase text-amber-800">Estrelas de Coragem</div>
+            <div class="text-lg font-extrabold text-amber-900"><span id="kidsStarsCount">1</span> estrela(s)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTÃO SOS FIXO NO TOPO (Quando habilitado pela Dra. Maraísa) -->
+      <div id="patientSosWrapper">
+        <button type="button" onclick="openCrisisModal()"
+          class="w-full py-4 px-5 rounded-[16px] bg-coral hover:bg-coral-dark text-white font-extrabold text-base sm:text-lg shadow-md flex items-center justify-center gap-2.5 transition-all">
+          <span>🆘 Preciso de Ajuda Agora (Kit de Crise)</span>
+        </button>
+      </div>
+
+      <!-- Navegação das Abas Dinâmicas do Paciente -->
+      <div id="patientTabsBar" class="flex flex-wrap gap-2.5" role="tablist">
+        <!-- Renderizado dinamicamente conforme checkboxes da Dra. Maraísa -->
+      </div>
+
+      <!-- Mensagem caso nenhum módulo de aba esteja marcado -->
+      <div id="noModulesMessage" class="hidden bg-white rounded-[18px] p-6 border border-slate-200 text-center space-y-2">
+        <p class="font-bold text-ink">Nenhuma aba ativa no momento.</p>
+        <p class="text-xs sm:text-sm text-slate-500">Volte à "Visão Dra. Maraísa" e marque pelo menos um módulo clínico.</p>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- ABA A: TOMADA DE DECISÕES (BALANÇA + E SE?)                         -->
+      <!-- =================================================================== -->
+      <div id="patientTab-decisions" class="hidden space-y-6">
+
+        <!-- Bloco 1: Balança de Decisão -->
+        <div class="bg-white rounded-[18px] p-5 sm:p-7 border border-slate-200 shadow-sm space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-sage">Ferramenta 1 • Clareza</span>
+              <h3 class="text-lg sm:text-xl font-extrabold text-ink">⚖️ Balança de Decisão</h3>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                Liste os prós e contras e atribua um peso de 1 a 5 para visualizar o equilíbrio real.
+              </p>
+            </div>
+            <button type="button" onclick="fillDecisionExample()"
+              class="self-start sm:self-auto px-3.5 py-2 rounded-xl text-xs font-bold bg-sage-soft text-sage-dark hover:bg-sage hover:text-white transition-colors">
+              Preencher Exemplo Prático
+            </button>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="decTopic" class="block text-sm font-bold text-ink">Qual escolha ou dilema você está avaliando?</label>
+            <input type="text" id="decTopic" placeholder="Ex: Mudar de área profissional / Conversar sobre um limite..."
+              class="w-full px-4 py-3 rounded-[14px] border border-slate-300 bg-sand/50 text-sm focus:outline-none focus:ring-2 focus:ring-sage" />
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Coluna Prós -->
+            <div class="p-4 rounded-[16px] bg-sage-soft/60 border border-sage/25 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-sm text-sage-dark">👍 Prós / Benefícios</span>
+                <span id="decProsTotalBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-white text-sage-dark">0 pts</span>
+              </div>
+
+              <div class="flex gap-2">
+                <input type="text" id="decProInput" placeholder="Ex: Mais autonomia..."
+                  class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-sage" />
+                <select id="decProWeight" aria-label="Peso do pró" class="px-2.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold">
+                  <option value="1">Peso 1</option>
+                  <option value="2">Peso 2</option>
+                  <option value="3" selected>Peso 3</option>
+                  <option value="4">Peso 4</option>
+                  <option value="5">Peso 5</option>
+                </select>
+                <button type="button" onclick="addDecisionFactor('pro')" class="px-3.5 py-2.5 rounded-xl bg-sage text-white font-bold text-xs hover:bg-sage-dark">
+                  +
+                </button>
+              </div>
+
+              <ul id="decProsList" class="space-y-2 text-sm"></ul>
+            </div>
+
+            <!-- Coluna Contras -->
+            <div class="p-4 rounded-[16px] bg-coral-soft/70 border border-coral/25 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-sm text-coral-dark">👎 Contras / Custos</span>
+                <span id="decConsTotalBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-white text-coral-dark">0 pts</span>
+              </div>
+
+              <div class="flex gap-2">
+                <input type="text" id="decConInput" placeholder="Ex: Medo inicial..."
+                  class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-coral" />
+                <select id="decConWeight" aria-label="Peso do contra" class="px-2.5 py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold">
+                  <option value="1">Peso 1</option>
+                  <option value="2">Peso 2</option>
+                  <option value="3" selected>Peso 3</option>
+                  <option value="4">Peso 4</option>
+                  <option value="5">Peso 5</option>
+                </select>
+                <button type="button" onclick="addDecisionFactor('con')" class="px-3.5 py-2.5 rounded-xl bg-coral text-white font-bold text-xs hover:bg-coral-dark">
+                  +
+                </button>
+              </div>
+
+              <ul id="decConsList" class="space-y-2 text-sm"></ul>
+            </div>
+          </div>
+
+          <!-- Barra Dinâmica de Equilíbrio -->
+          <div class="p-4 rounded-[16px] bg-sand border border-slate-200 space-y-2.5">
+            <div class="flex justify-between text-xs font-bold">
+              <span id="decProsPct" class="text-sage-dark">Prós: 50%</span>
+              <span class="text-slate-500">Equilíbrio da Balança</span>
+              <span id="decConsPct" class="text-coral-dark">Contras: 50%</span>
+            </div>
+            <div class="w-full h-3.5 rounded-full bg-slate-200 overflow-hidden flex">
+              <div id="decProsBar" class="bg-sage h-full transition-all duration-300" style="width: 50%"></div>
+              <div id="decConsBar" class="bg-coral h-full transition-all duration-300" style="width: 50%"></div>
+            </div>
+            <p id="decResultText" class="text-xs sm:text-sm text-slate-700 font-medium pt-1">
+              Adicione prós e contras acima para visualizar o resultado ponderado.
+            </p>
+          </div>
+        </div>
+
+        <!-- Bloco 2: Descatastrofização em 3 Perguntas ("E Se?") -->
+        <div class="bg-white rounded-[18px] p-5 sm:p-7 border border-slate-200 shadow-sm space-y-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-sage">Ferramenta 2 • Descatastrofização TCC</span>
+            <h3 class="text-lg sm:text-xl font-extrabold text-ink">🔍 Técnica das 3 Perguntas ("E Se?")</h3>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              Quando a ansiedade imagina apenas o pior cenário, responda às três perspectivas abaixo.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="space-y-1.5">
+              <label for="whatIfWorst" class="block text-xs sm:text-sm font-bold text-coral-dark">
+                1. O que de PIOR pode acontecer?
+              </label>
+              <textarea id="whatIfWorst" rows="3" placeholder="Escreva o medo principal..."
+                class="w-full p-3.5 rounded-[14px] border border-slate-300 bg-coral-soft/30 text-sm focus:outline-none focus:ring-2 focus:ring-coral"></textarea>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="whatIfBest" class="block text-xs sm:text-sm font-bold text-sage-dark">
+                2. O que de MELHOR pode acontecer?
+              </label>
+              <textarea id="whatIfBest" rows="3" placeholder="Escreva o cenário positivo..."
+                class="w-full p-3.5 rounded-[14px] border border-slate-300 bg-sage-soft/40 text-sm focus:outline-none focus:ring-2 focus:ring-sage"></textarea>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="whatIfLikely" class="block text-xs sm:text-sm font-bold text-ink">
+                3. O que é MAIS PROVÁVEL na realidade?
+              </label>
+              <textarea id="whatIfLikely" rows="3" placeholder="Escreva o desfecho realista..."
+                class="w-full p-3.5 rounded-[14px] border-2 border-sage/40 bg-sand/60 text-sm focus:outline-none focus:ring-2 focus:ring-sage"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- ABA B: PENSAMENTOS & EMOÇÕES (EMOCIONÁRIO KIDS OU ABC ADULTO/60+)   -->
+      <!-- =================================================================== -->
+      <div id="patientTab-abc" class="hidden space-y-6">
+
+        <!-- SUB-VISÃO KIDS: EMOCIONÁRIO VISUAL -->
+        <div id="kidsEmotionSection" class="hidden bg-white rounded-[18px] p-5 sm:p-7 border border-slate-200 shadow-sm space-y-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Modo Kids • Emocionário</span>
+            <h3 class="text-xl font-extrabold text-ink">Como você está se sentindo agora?</h3>
+            <p class="text-sm text-slate-600 mt-0.5">Toque no rostinho que mais combina com o que você sente hoje.</p>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <button type="button" onclick="selectKidsMood('😄 Feliz')" class="kids-mood-btn p-4 rounded-[16px] border-2 border-slate-200 bg-sand/50 hover:border-gold flex flex-col items-center gap-1.5 transition-all">
+              <span class="text-4xl">😄</span>
+              <span class="font-extrabold text-sm text-ink">Feliz</span>
+            </button>
+            <button type="button" onclick="selectKidsMood('😰 Com Medo')" class="kids-mood-btn p-4 rounded-[16px] border-2 border-slate-200 bg-sand/50 hover:border-gold flex flex-col items-center gap-1.5 transition-all">
+              <span class="text-4xl">😰</span>
+              <span class="font-extrabold text-sm text-ink">Com Medo</span>
+            </button>
+            <button type="button" onclick="selectKidsMood('😡 Bravo')" class="kids-mood-btn p-4 rounded-[16px] border-2 border-slate-200 bg-sand/50 hover:border-gold flex flex-col items-center gap-1.5 transition-all">
+              <span class="text-4xl">😡</span>
+              <span class="font-extrabold text-sm text-ink">Bravo</span>
+            </button>
+            <button type="button" onclick="selectKidsMood('😢 Triste')" class="kids-mood-btn p-4 rounded-[16px] border-2 border-slate-200 bg-sand/50 hover:border-gold flex flex-col items-center gap-1.5 transition-all">
+              <span class="text-4xl">😢</span>
+              <span class="font-extrabold text-sm text-ink">Triste</span>
+            </button>
+            <button type="button" onclick="selectKidsMood('😵‍💫 Confuso')" class="kids-mood-btn p-4 rounded-[16px] border-2 border-slate-200 bg-sand/50 hover:border-gold flex flex-col items-center gap-1.5 transition-all col-span-2 sm:col-span-1">
+              <span class="text-4xl">😵‍💫</span>
+              <span class="font-extrabold text-sm text-ink">Confuso</span>
+            </button>
+          </div>
+
+          <div class="space-y-4 pt-2">
+            <div class="space-y-1.5">
+              <label for="kidsWhatHappened" class="block text-sm font-bold text-ink">O que aconteceu?</label>
+              <textarea id="kidsWhatHappened" rows="2" placeholder="Conte em poucas palavras o que aconteceu hoje..."
+                class="w-full p-3.5 rounded-[14px] border border-slate-300 bg-sand/50 text-sm focus:outline-none focus:ring-2 focus:ring-sage"></textarea>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="kidsCalmAction" class="block text-sm font-bold text-ink">O que posso fazer para me acalmar?</label>
+              <input type="text" id="kidsCalmAction" placeholder="Ex: Respirar fundo, desenhar, pedir um abraço..."
+                class="w-full px-4 py-3 rounded-[14px] border border-slate-300 bg-sand/50 text-sm focus:outline-none focus:ring-2 focus:ring-sage" />
+            </div>
+
+            <button type="button" onclick="rewardKidsStar()"
+              class="px-5 py-3 rounded-[14px] bg-gold text-white font-extrabold text-sm shadow-sm hover:opacity-95 transition-opacity">
+              ⭐ Ganhar Estrela de Coragem por Registrar!
+            </button>
+          </div>
+        </div>
+
+        <!-- SUB-VISÃO ADULTO / 60+: FORMULÁRIO ABC ESTRUTURADO -->
+        <div id="adultAbcSection" class="bg-white rounded-[18px] p-5 sm:p-7 border border-slate-200 shadow-sm space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-sage">Reestruturação Cognitiva</span>
+              <h3 class="text-lg sm:text-xl font-extrabold text-ink">🧠 Registro de Pensamentos (Formulário ABC)</h3>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                Observe a situação, identifique o pensamento automático e construa uma resposta equilibrada.
+              </p>
+            </div>
+            <button type="button" onclick="fillAbcExample()"
+              class="self-start sm:self-auto px-3.5 py-2 rounded-xl text-xs font-bold bg-sage-soft text-sage-dark hover:bg-sage hover:text-white transition-colors">
+              Preencher Exemplo Prático
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label for="abcSituation" class="block text-sm font-bold text-ink">A — Situação / Gatilho</label>
+              <textarea id="abcSituation" rows="2" placeholder="O que aconteceu exatamente?"
+                class="w-full p-3.5 rounded-[14px] border border-slate-300 bg-sand/50 text-sm focus:outline-none focus:ring-2 focus:ring-sage"></textarea>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="abcEmotion" class="block text-sm font-bold text-ink">Emoção e Intensidade (0 a 100%)</label>
+              <input type="text" id="abcEmotion" placeholder="Ex: Ansiedade, tristeza, irritação..."
+                class="w-full px-4 py-2.5 rounded-[14px] border border-slate-300 bg-sand/50 text-sm focus:outline-none focus:ring-2 focus:ring-sage" />
+              <div class="flex items-center gap-3 pt-1">
+                <input type="range" id="abcIntensity" min="0" max="100" value="70"
+                  oninput="document.getElementById('abcIntensityLabel').textContent = this.value + '%'" class="flex-1" />
+                <span id="abcIntensityLabel" class="text-xs font-extrabold text-coral w-10 text-right">70%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="abcThought" class="block text-sm font-bold text-ink">B — Pensamento Automático</label>
+            <textarea id="abcThought" rows="2" placeholder="O que passou pela sua cabeça naquele momento?"
+              class="w-full p-3.5 rounded-[14px] border border-slate-300 bg-sand/50 text-sm focus:outline-none focus:ring-2 focus:ring-sage"></textarea>
+          </div>
+
+          <!-- Chips Clicáveis das Distorções Cognitivas -->
+          <div class="space-y-2">
+            <label class="block text-sm font-bold text-ink">Distorções Cognitivas (Clique para refletir)</label>
+            <div id="distortionChips" class="flex flex-wrap gap-2"></div>
+            <div id="socraticQuestionBox" class="p-3.5 rounded-[14px] bg-sand border border-slate-200 text-xs sm:text-sm text-slate-700">
+              Toque em uma distorção acima para visualizar uma pergunta socrática da TCC.
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="abcAlternative" class="block text-sm font-bold text-sage-dark">C — Pensamento Alternativo Equilibrado</label>
+            <textarea id="abcAlternative" rows="2" placeholder="Qual é uma forma mais realista e compassiva de enxergar essa situação?"
+              class="w-full p-3.5 rounded-[14px] border-2 border-sage/40 bg-sage-soft/40 text-sm focus:outline-none focus:ring-2 focus:ring-sage"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- ABA C: DESENVOLVIMENTO & METAS SPORT                                -->
+      <!-- =================================================================== -->
+      <div id="patientTab-sport" class="hidden space-y-6">
+        <div class="bg-white rounded-[18px] p-5 sm:p-7 border border-slate-200 shadow-sm space-y-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-sage">TCC Orientada para a Recuperação (CT-R)</span>
+            <h3 class="text-lg sm:text-xl font-extrabold text-ink">🎯 Pontos Fortes & Meta SPORT</h3>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+              Conecte seus valores pessoais a uma meta Seletiva, Positiva, Observável, Realista e com Tempo definido.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label for="patientStrengths" class="block text-sm font-bold text-ink">Meus Pontos Fortes e Recursos Pessoais</label>
+              <textarea id="patientStrengths" rows="3" placeholder="Ex: Dedicação, capacidade de aprender, apoio da família..."
+                class="w-full p-3.5 rounded-[14px] border border-slate-300 bg-sage-soft/40 text-sm focus:outline-none focus:ring-2 focus:ring-sage"></textarea>
+            </div>
+
+            <div class="space-y-1.5">
+              <label for="patientSportGoal" class="block text-sm font-bold text-ink">Minha Meta SPORT da Semana</label>
+              <textarea id="patientSportGoal" rows="3" placeholder="Ex: Fazer 15 minutos de caminhada na terça e quinta-feira às 8h."
+                class="w-full p-3.5 rounded-[14px] border border-slate-300 bg-sand/50 text-sm focus:outline-none focus:ring-2 focus:ring-sage"></textarea>
+            </div>
+          </div>
+
+          <!-- Checklist de Pequenos Passos -->
+          <div class="space-y-2.5 pt-2 border-t border-slate-100">
+            <label class="block text-sm font-bold text-ink">Checklist de Pequenos Passos</label>
+            <div class="flex gap-2">
+              <input type="text" id="newStepInput" placeholder="Adicionar micro-passo prático..."
+                class="flex-1 px-4 py-2.5 rounded-[14px] border border-slate-300 bg-sand/50 text-sm focus:outline-none focus:ring-2 focus:ring-sage" />
+              <button type="button" onclick="addSportStep()"
+                class="px-4 py-2.5 rounded-[14px] bg-sage text-white font-bold text-sm hover:bg-sage-dark">
+                + Passo
+              </button>
+            </div>
+            <ul id="sportStepsList" class="space-y-2 pt-1"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- RODAPÉ DE INTEGRAÇÃO CLÍNICA NA VISÃO DO PACIENTE -->
+      <div class="bg-white rounded-[18px] p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="text-xs text-slate-500">
+          <strong>Privacidade local:</strong> Ao concluir, o resumo fica disponível na caixa da Dra. Maraísa e pronto para copiar.
+        </div>
+        <button type="button" onclick="completeAndSendSummary()"
+          class="w-full sm:w-auto px-6 py-4 rounded-[16px] bg-sage hover:bg-sage-dark text-white font-extrabold text-sm sm:text-base shadow-md transition-all">
+          ✅ Concluir e Enviar Resumo para Dra. Maraísa
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 1: KIT DE CRISE OFFLINE (BOTÃO SOS)                               -->
+  <!-- ======================================================================= -->
+  <div id="modalCrisis" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-[18px] max-w-2xl w-full max-h-[92vh] overflow-y-auto p-5 sm:p-7 shadow-2xl border border-slate-200 space-y-6">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <span class="text-xs font-extrabold uppercase tracking-wider text-coral">Acolhimento Imediato • Offline</span>
+          <h3 class="text-xl font-extrabold text-ink">🆘 Kit de Crise — Um Passo de Cada Vez</h3>
+        </div>
+        <button type="button" onclick="closeCrisisModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-sm text-slate-600">
+          Fechar ✕
+        </button>
+      </div>
+
+      <!-- 1. Cartão de Enfrentamento da Dra. Maraísa -->
+      <div class="p-4 sm:p-5 rounded-[16px] bg-sage-soft border-2 border-sage/30 space-y-1.5">
+        <div class="text-xs font-extrabold uppercase tracking-wider text-sage-dark">
+          💬 Cartão de Enfrentamento da Dra. Maraísa
+        </div>
+        <p id="modalCopingCardText" class="text-sm sm:text-base font-bold text-ink leading-relaxed"></p>
+      </div>
+
+      <!-- 2. Guia Visual de Respiração 4-2-6 -->
+      <div class="p-5 rounded-[16px] bg-sand border border-slate-200 flex flex-col items-center text-center space-y-4">
+        <div>
+          <h4 class="font-extrabold text-base text-ink">Respiração Guiada 4-2-6</h4>
+          <p class="text-xs text-slate-500">Inspire 4s • Segure 2s • Solte devagar 6s</p>
+        </div>
+
+        <div class="w-40 h-40 flex items-center justify-center my-2">
+          <div id="breathOrb" class="breath-orb w-28 h-28 rounded-full bg-sage text-white flex flex-col items-center justify-center p-2 shadow-md">
+            <span id="breathLabel" class="font-extrabold text-sm">Pronto</span>
+            <span id="breathSub" class="text-[11px] opacity-90 mt-0.5">Toque abaixo</span>
+          </div>
+        </div>
+
+        <button type="button" id="breathToggleBtn" onclick="toggleBreathGuide()"
+          class="px-5 py-2.5 rounded-xl bg-sage hover:bg-sage-dark text-white font-bold text-sm transition-colors">
+          ▶ Iniciar Respiração
+        </button>
+      </div>
+
+      <!-- 3. Âncora Sensorial 5-4-3-2-1 -->
+      <div class="space-y-3">
+        <div>
+          <h4 class="font-extrabold text-base text-ink">Âncora Sensorial 5-4-3-2-1</h4>
+          <p class="text-xs text-slate-500">Toque nos números conforme observa o ambiente ao seu redor agora.</p>
+        </div>
+        <div id="sensoryList" class="space-y-2.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 2: RESUMO GERADO PARA WHATSAPP / SESSÃO                           -->
+  <!-- ======================================================================= -->
+  <div id="modalSummary" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-[18px] max-w-xl w-full max-h-[90vh] flex flex-col p-5 sm:p-7 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-ink">✅ Resumo Salvo para a Dra. Maraísa</h3>
+          <p class="text-xs text-slate-500">Já disponível na aba "Visão Dra. Maraísa" e pronto para copiar.</p>
+        </div>
+        <button type="button" onclick="document.getElementById('modalSummary').classList.add('hidden')"
+          class="px-3 py-1.5 rounded-xl bg-slate-100 font-bold text-sm text-slate-600">✕</button>
+      </div>
+
+      <textarea id="summaryModalTextarea" readonly rows="11"
+        class="w-full p-4 rounded-[14px] bg-sand border border-slate-200 text-xs sm:text-sm font-mono text-ink focus:outline-none"></textarea>
+
+      <div id="copySuccessToast" class="hidden p-3 rounded-xl bg-sage-soft text-sage-dark text-xs font-extrabold">
+        ✓ Copiado! Cole diretamente na conversa do WhatsApp com a Dra. Maraísa.
+      </div>
+
+      <div class="flex flex-col sm:flex-row justify-end gap-2.5 pt-1">
+        <button type="button" onclick="copySummaryToClipboard()"
+          class="px-5 py-3 rounded-[14px] bg-sage hover:bg-sage-dark text-white font-extrabold text-sm transition-colors">
+          📋 Copiar Resumo para Enviar no WhatsApp
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- JAVASCRIPT: ESTADO, PERSISTÊNCIA E INTERAÇÃO EM TEMPO REAL              -->
+  <!-- ======================================================================= -->
+  <script>
+    const STORAGE_KEY = 'espaco_tcc_maraisa_v2';
+
+    const COPING_SUGGESTIONS = [
+      "Respire devagar. Esse pico de ansiedade é apenas um alarme falso do corpo e vai passar em alguns minutos. Você está seguro agora.",
+      "Um pensamento é apenas uma ideia passando pela mente, não um fato. Eu não preciso acreditar em tudo o que penso quando estou ansioso.",
+      "Você é muito corajoso! Vamos respirar fundo juntos como um balão bem grande e soltar o ar devagarzinho."
+    ];
+
+    const DISTORTIONS = [
+      { id: 'catastrophizing', name: 'Catastrofização', question: 'Pergunta socrática: "Além do pior cenário, qual é o desfecho mais realista para essa situação?"' },
+      { id: 'allornothing', name: 'Tudo ou Nada', question: 'Pergunta socrática: "Existe um caminho intermediário entre o sucesso absoluto e o fracasso total?"' },
+      { id: 'mindreading', name: 'Leitura Mental', question: 'Pergunta socrática: "Que fatos concretos eu tenho para provar o que a outra pessoa está pensando?"' },
+      { id: 'fortunetelling', name: 'Adivinhação', question: 'Pergunta socrática: "Estou tratando uma previsão ansiosa como se já estivesse acontecendo?"' },
+      { id: 'mentalfilter', name: 'Filtro Mental', question: 'Pergunta socrática: "Estou deixando de enxergar algum ponto positivo ou esforço que já fiz?"' },
+      { id: 'personalization', name: 'Personalização', question: 'Pergunta socrática: "Que outros fatores externos também influenciaram esse resultado além de mim?"' }
+    ];
+
+    const SENSORY_STEPS = [
+      { count: 5, label: 'Coisas que você VÊ ao redor' },
+      { count: 4, label: 'Coisas que você pode TOCAR' },
+      { count: 3, label: 'Sons que você OUVE agora' },
+      { count: 2, label: 'Cheiros que você SENTE' },
+      { count: 1, label: 'Coisa que pode SABOREAR' }
+    ];
+
+    // Estado padrão inicial
+    function getDefaultState() {
+      return {
+        role: 'therapist', // 'therapist' | 'patient'
+        patientName: 'Evaldo',
+        ageMode: 'adult', // 'kids' | 'adult' | 'senior'
+        modules: {
+          sos: true,
+          decisions: true,
+          abc: true,
+          sport: true
+        },
+        copingCard: COPING_SUGGESTIONS[0],
+        activePatientTab: 'decisions',
+        kidsStars: 1,
+        kidsMood: '',
+        decisions: {
+          pros: [
+            { text: 'Crescimento e alinhamento com meus objetivos', weight: 4 }
+          ],
+          cons: [
+            { text: 'Insegurança inicial com a novidade', weight: 2 }
+          ]
+        },
+        selectedDistortions: [],
+        sportSteps: [
+          { text: 'Separar 15 minutos na agenda para começar com calma', done: false }
+        ],
+        inbox: []
+      };
+    }
+
+    let appState = loadState();
+    let sensoryChecked = {};
+    let breathInterval = null;
+    let breathRunning = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        return { ...getDefaultState(), ...JSON.parse(raw) };
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        // Ignora erro de quota
+      }
+    }
+
+    function resetDemoState() {
+      appState = getDefaultState();
+      saveState();
+      hydrateUI();
+    }
+
+    // Inicialização da página
+    document.addEventListener('DOMContentLoaded', () => {
+      hydrateUI();
+    });
+
+    function hydrateUI() {
+      // Preenche inputs da Visão Dra. Maraísa
+      document.getElementById('cfgPatientName').value = appState.patientName;
+      document.getElementById('cfgCopingCard').value = appState.copingCard;
+      document.getElementById('modSos').checked = appState.modules.sos;
+      document.getElementById('modDecisions').checked = appState.modules.decisions;
+      document.getElementById('modAbc').checked = appState.modules.abc;
+      document.getElementById('modSport').checked = appState.modules.sport;
+
+      updateAgeCardsUI();
+      updateModeBadges();
+      renderInbox();
+      renderDecisions();
+      renderDistortions();
+      renderSportSteps();
+      renderSensoryChecklist();
+      switchRole(appState.role, false);
+    }
+
+    // =========================================================================
+    // ALTERNÂNCIA DE ROLEPLAY (DRA. MARAÍSA <-> PACIENTE)
+    // =========================================================================
+    function switchRole(role, persist = true) {
+      appState.role = role;
+      if (persist) saveState();
+
+      const therapistView = document.getElementById('viewTherapist');
+      const patientView = document.getElementById('viewPatient');
+      const btnT = document.getElementById('roleBtnTherapist');
+      const btnP = document.getElementById('roleBtnPatient');
+
+      if (role === 'therapist') {
+        therapistView.classList.remove('hidden');
+        patientView.classList.add('hidden');
+        document.body.classList.remove('mode-senior');
+
+        btnT.className = 'px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-sage text-white shadow-sm';
+        btnP.className = 'px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all text-slate-600 hover:text-ink';
+        renderInbox();
+      } else {
+        therapistView.classList.add('hidden');
+        patientView.classList.remove('hidden');
+
+        btnP.className = 'px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-sage text-white shadow-sm';
+        btnT.className = 'px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all text-slate-600 hover:text-ink';
+        renderPatientExperience();
+      }
+    }
+
+    function saveAndOpenPatientView() {
+      syncConfigFromInputs();
+      syncModulesFromCheckboxes();
+      switchRole('patient');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // CONFIGURAÇÕES DA DRA. MARAÍSA
+    // =========================================================================
+    function syncConfigFromInputs() {
+      const nameVal = document.getElementById('cfgPatientName').value.trim();
+      appState.patientName = nameVal || 'Paciente';
+      appState.copingCard = document.getElementById('cfgCopingCard').value.trim() || COPING_SUGGESTIONS[0];
+      saveState();
+    }
+
+    function selectAgeMode(mode) {
+      appState.ageMode = mode;
+      saveState();
+      updateAgeCardsUI();
+      updateModeBadges();
+    }
+
+    function updateAgeCardsUI() {
+      ['kids', 'adult', 'senior'].forEach(mode => {
+        const el = document.getElementById(`ageCard-${mode}`);
+        if (mode === appState.ageMode) {
+          el.className = 'p-4 rounded-[16px] border-2 text-left transition-all border-sage bg-sage-soft/70 shadow-sm';
+        } else {
+          el.className = 'p-4 rounded-[16px] border-2 text-left transition-all border-slate-200 bg-sand/40 hover:border-sage/50';
+        }
+      });
+    }
+
+    function updateModeBadges() {
+      const labels = {
+        kids: 'Kids • Emocionário',
+        adult: 'Adulto',
+        senior: '60+ Sênior'
+      };
+      const text = labels[appState.ageMode] || 'Adulto';
+      document.getElementById('modeIndicatorMobile').textContent = text;
+      document.getElementById('modeIndicatorDesktop').textContent = `Modo: ${text}`;
+    }
+
+    function applyKit(kitName) {
+      const presets = {
+        anxiety: { sos: true, decisions: false, abc: true, sport: false },
+        depression: { sos: false, decisions: false, abc: true, sport: true },
+        decisions: { sos: false, decisions: true, abc: false, sport: true },
+        all: { sos: true, decisions: true, abc: true, sport: true }
+      };
+      const chosen = presets[kitName] || presets.all;
+      appState.modules = { ...chosen };
+
+      document.getElementById('modSos').checked = chosen.sos;
+      document.getElementById('modDecisions').checked = chosen.decisions;
+      document.getElementById('modAbc').checked = chosen.abc;
+      document.getElementById('modSport').checked = chosen.sport;
+      saveState();
+    }
+
+    function syncModulesFromCheckboxes() {
+      appState.modules = {
+        sos: document.getElementById('modSos').checked,
+        decisions: document.getElementById('modDecisions').checked,
+        abc: document.getElementById('modAbc').checked,
+        sport: document.getElementById('modSport').checked
+      };
+      saveState();
+    }
+
+    function setCopingSuggestion(index) {
+      const text = COPING_SUGGESTIONS[index] || COPING_SUGGESTIONS[0];
+      document.getElementById('cfgCopingCard').value = text;
+      appState.copingCard = text;
+      saveState();
+    }
+
+    // =========================================================================
+    // VISÃO DO PACIENTE (ADAPTAÇÃO DE IDADE E ABAS DINÂMICAS)
+    // =========================================================================
+    function renderPatientExperience() {
+      const name = appState.patientName || 'Paciente';
+      document.getElementById('patientGreetingTitle').textContent = `Olá, ${name}!`;
+
+      // Adaptação visual por faixa etária
+      document.body.classList.toggle('mode-senior', appState.ageMode === 'senior');
+
+      const kidsWidget = document.getElementById('kidsStarsWidget');
+      const kidsEmotionSec = document.getElementById('kidsEmotionSection');
+      const adultAbcSec = document.getElementById('adultAbcSection');
+
+      if (appState.ageMode === 'kids') {
+        document.getElementById('patientGreetingSub').textContent = 'Que bom ter você aqui! Vamos explorar seus sentimentos e ganhar estrelas de coragem.';
+        kidsWidget.classList.remove('hidden');
+        kidsWidget.classList.add('flex');
+        document.getElementById('kidsStarsCount').textContent = appState.kidsStars;
+        kidsEmotionSec.classList.remove('hidden');
+        adultAbcSec.classList.add('hidden');
+      } else if (appState.ageMode === 'senior') {
+        document.getElementById('patientGreetingSub').textContent = 'Bem-vindo(a). Os textos estão ampliados para sua leitura confortável. Siga no seu ritmo.';
+        kidsWidget.classList.add('hidden');
+        kidsWidget.classList.remove('flex');
+        kidsEmotionSec.classList.add('hidden');
+        adultAbcSec.classList.remove('hidden');
+      } else {
+        document.getElementById('patientGreetingSub').textContent = 'Este é o seu espaço seguro entre sessões. Escolha uma ferramenta abaixo para organizar seus pensamentos.';
+        kidsWidget.classList.add('hidden');
+        kidsWidget.classList.remove('flex');
+        kidsEmotionSec.classList.add('hidden');
+        adultAbcSec.classList.remove('hidden');
+      }
+
+      // Botão SOS
+      const sosWrapper = document.getElementById('patientSosWrapper');
+      sosWrapper.classList.toggle('hidden', !appState.modules.sos);
+
+      // Monta apenas as abas habilitadas pela Dra. Maraísa
+      const availableTabs = [];
+      if (appState.modules.decisions) availableTabs.push({ id: 'decisions', label: '⚖️ Tomada de Decisões' });
+      if (appState.modules.abc) availableTabs.push({ id: 'abc', label: '🧠 Pensamentos & Emoções' });
+      if (appState.modules.sport) availableTabs.push({ id: 'sport', label: '🎯 Desenvolvimento & Metas' });
+
+      const tabsBar = document.getElementById('patientTabsBar');
+      const noModMsg = document.getElementById('noModulesMessage');
+      tabsBar.innerHTML = '';
+
+      ['decisions', 'abc', 'sport'].forEach(t => {
+        document.getElementById(`patientTab-${t}`).classList.add('hidden');
+      });
+
+      if (availableTabs.length === 0) {
+        noModMsg.classList.remove('hidden');
+        return;
+      }
+
+      noModMsg.classList.add('hidden');
+
+      if (!availableTabs.some(t => t.id === appState.activePatientTab)) {
+        appState.activePatientTab = availableTabs[0].id;
+      }
+
+      availableTabs.forEach(tab => {
+        const isActive = tab.id === appState.activePatientTab;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = tab.label;
+        btn.className = isActive
+          ? 'px-4 py-3 rounded-[14px] text-xs sm:text-sm font-extrabold bg-sage text-white shadow-sm transition-all'
+          : 'px-4 py-3 rounded-[14px] text-xs sm:text-sm font-bold bg-white text-slate-600 border border-slate-200 hover:border-sage/50 transition-all';
+        btn.onclick = () => {
+          appState.activePatientTab = tab.id;
+          saveState();
+          renderPatientExperience();
+        };
+        tabsBar.appendChild(btn);
+      });
+
+      document.getElementById(`patientTab-${appState.activePatientTab}`).classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // MODAL KIT DE CRISE OFFLINE (SOS)
+    // =========================================================================
+    function openCrisisModal() {
+      document.getElementById('modalCopingCardText').textContent = `"${appState.copingCard}"`;
+      document.getElementById('modalCrisis').classList.remove('hidden');
+    }
+
+    function closeCrisisModal() {
+      stopBreathGuide();
+      document.getElementById('modalCrisis').classList.add('hidden');
+    }
+
+    function toggleBreathGuide() {
+      if (breathRunning) {
+        stopBreathGuide();
+      } else {
+        startBreathGuide();
+      }
+    }
+
+    function startBreathGuide() {
+      breathRunning = true;
+      const btn = document.getElementById('breathToggleBtn');
+      btn.textContent = '⏸ Pausar Respiração';
+      btn.classList.replace('bg-sage', 'bg-coral');
+
+      const runCycle = () => {
+        if (!breathRunning) return;
+        const orb = document.getElementById('breathOrb');
+        const label = document.getElementById('breathLabel');
+        const sub = document.getElementById('breathSub');
+
+        orb.className = 'breath-orb breath-inhale w-28 h-28 rounded-full text-white flex flex-col items-center justify-center p-2';
+        label.textContent = 'Inspire 4s';
+        sub.textContent = 'Pelo nariz';
+
+        breathInterval = setTimeout(() => {
+          if (!breathRunning) return;
+          orb.className = 'breath-orb breath-hold w-28 h-28 rounded-full text-white flex flex-col items-center justify-center p-2';
+          label.textContent = 'Segure 2s';
+          sub.textContent = 'Com calma';
+
+          breathInterval = setTimeout(() => {
+            if (!breathRunning) return;
+            orb.className = 'breath-orb breath-exhale w-28 h-28 rounded-full text-white flex flex-col items-center justify-center p-2';
+            label.textContent = 'Solte 6s';
+            sub.textContent = 'Devagar';
+
+            breathInterval = setTimeout(() => {
+              if (breathRunning) runCycle();
+            }, 6000);
+          }, 2000);
+        }, 4000);
+      };
+
+      runCycle();
+    }
+
+    function stopBreathGuide() {
+      breathRunning = false;
+      clearTimeout(breathInterval);
+      const btn = document.getElementById('breathToggleBtn');
+      btn.textContent = '▶ Iniciar Respiração';
+      btn.classList.replace('bg-coral', 'bg-sage');
+      const orb = document.getElementById('breathOrb');
+      orb.className = 'breath-orb w-28 h-28 rounded-full bg-sage text-white flex flex-col items-center justify-center p-2 shadow-md';
+      document.getElementById('breathLabel').textContent = 'Pronto';
+      document.getElementById('breathSub').textContent = 'Toque abaixo';
+    }
+
+    function renderSensoryChecklist() {
+      const container = document.getElementById('sensoryList');
+      container.innerHTML = '';
+
+      SENSORY_STEPS.forEach((step, idx) => {
+        const row = document.createElement('div');
+        row.className = 'flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-[14px] bg-sand border border-slate-200';
+
+        const title = document.createElement('span');
+        title.className = 'text-xs sm:text-sm font-bold text-ink';
+        title.textContent = `${step.count} — ${step.label}`;
+
+        const dots = document.createElement('div');
+        dots.className = 'flex gap-2';
+
+        for (let i = 1; i <= step.count; i++) {
+          const key = `${idx}-${i}`;
+          const active = !!sensoryChecked[key];
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.textContent = active ? '✓' : i;
+          dot.className = active
+            ? 'w-8 h-8 rounded-full bg-sage text-white font-extrabold text-xs'
+            : 'w-8 h-8 rounded-full bg-white border border-slate-300 text-slate-600 font-bold text-xs hover:border-sage';
+          dot.onclick = () => {
+            sensoryChecked[key] = !sensoryChecked[key];
+            renderSensoryChecklist();
+          };
+          dots.appendChild(dot);
+        }
+
+        row.appendChild(title);
+        row.appendChild(dots);
+        container.appendChild(row);
+      });
+    }
+
+    // =========================================================================
+    // ABA A: BALANÇA DE DECISÃO + E SE?
+    // =========================================================================
+    function addDecisionFactor(type) {
+      const input = document.getElementById(type === 'pro' ? 'decProInput' : 'decConInput');
+      const weightSel = document.getElementById(type === 'pro' ? 'decProWeight' : 'decConWeight');
+      const text = input.value.trim();
+      if (!text) return;
+
+      const weight = parseInt(weightSel.value, 10);
+      if (type === 'pro') {
+        appState.decisions.pros.push({ text, weight });
+      } else {
+        appState.decisions.cons.push({ text, weight });
+      }
+      input.value = '';
+      saveState();
+      renderDecisions();
+    }
+
+    function removeDecisionFactor(type, index) {
+      if (type === 'pro') {
+        appState.decisions.pros.splice(index, 1);
+      } else {
+        appState.decisions.cons.splice(index, 1);
+      }
+      saveState();
+      renderDecisions();
+    }
+
+    function renderDecisions() {
+      const prosList = document.getElementById('decProsList');
+      const consList = document.getElementById('decConsList');
+
+      prosList.innerHTML = appState.decisions.pros.map((item, idx) => `
+        <li class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-sage/20">
+          <span class="text-xs sm:text-sm font-medium text-ink">${item.text} <strong class="text-sage-dark">(Peso ${item.weight})</strong></span>
+          <button type="button" onclick="removeDecisionFactor('pro', ${idx})" class="text-slate-400 hover:text-coral font-bold px-1">✕</button>
+        </li>
+      `).join('');
+
+      consList.innerHTML = appState.decisions.cons.map((item, idx) => `
+        <li class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white border border-coral/20">
+          <span class="text-xs sm:text-sm font-medium text-ink">${item.text} <strong class="text-coral-dark">(Peso ${item.weight})</strong></span>
+          <button type="button" onclick="removeDecisionFactor('con', ${idx})" class="text-slate-400 hover:text-coral font-bold px-1">✕</button>
+        </li>
+      `).join('');
+
+      const prosSum = appState.decisions.pros.reduce((acc, i) => acc + i.weight, 0);
+      const consSum = appState.decisions.cons.reduce((acc, i) => acc + i.weight, 0);
+      const total = prosSum + consSum;
+
+      document.getElementById('decProsTotalBadge').textContent = `${prosSum} pts`;
+      document.getElementById('decConsTotalBadge').textContent = `${consSum} pts`;
+
+      const prosPct = total === 0 ? 50 : Math.round((prosSum / total) * 100);
+      const consPct = 100 - prosPct;
+
+      document.getElementById('decProsPct').textContent = `Prós: ${prosPct}%`;
+      document.getElementById('decConsPct').textContent = `Contras: ${consPct}%`;
+      document.getElementById('decProsBar').style.width = `${prosPct}%`;
+      document.getElementById('decConsBar').style.width = `${consPct}%`;
+
+      const resText = document.getElementById('decResultText');
+      if (total === 0) {
+        resText.textContent = 'Adicione prós e contras acima para visualizar o resultado ponderado.';
+      } else if (prosSum > consSum) {
+        resText.textContent = `Os benefícios (${prosSum} pts) pesam mais que os custos (${consSum} pts). Os ganhos superam o desconforto inicial.`;
+      } else if (consSum > prosSum) {
+        resText.textContent = `Os custos (${consSum} pts) estão maiores que os prós (${prosSum} pts). Vale ponderar com cautela ou ajustar o plano.`;
+      } else {
+        resText.textContent = `Equilíbrio exato (${prosSum} pts de cada lado). Que pequeno passo de teste você pode dar antes de decidir?`;
+      }
+    }
+
+    function fillDecisionExample() {
+      document.getElementById('decTopic').value = 'Assumir um novo projeto profissional';
+      appState.decisions.pros = [
+        { text: 'Desenvolvimento profissional e aprendizado', weight: 5 },
+        { text: 'Satisfação pessoal e reconhecimento', weight: 4 }
+      ];
+      appState.decisions.cons = [
+        { text: 'Frio na barriga nas primeiras semanas', weight: 2 },
+        { text: 'Precisar reorganizar minha rotina', weight: 2 }
+      ];
+      document.getElementById('whatIfWorst').value = 'Eu errar algum detalhe no início e ficar frustrado.';
+      document.getElementById('whatIfBest').value = 'Concluir com sucesso e ganhar mais confiança nas minhas escolhas.';
+      document.getElementById('whatIfLikely').value = 'Ter alguns desafios normais de adaptação, pedir apoio quando precisar e entregar um bom resultado.';
+      saveState();
+      renderDecisions();
+    }
+
+    // =========================================================================
+    // ABA B: EMOCIONÁRIO KIDS + FORMULÁRIO ABC ADULTO
+    // =========================================================================
+    function selectKidsMood(mood) {
+      appState.kidsMood = mood;
+      saveState();
+      document.querySelectorAll('.kids-mood-btn').forEach(btn => {
+        if (btn.textContent.includes(mood.split(' ')[1])) {
+          btn.className = 'kids-mood-btn p-4 rounded-[16px] border-2 border-gold bg-gold-soft shadow-sm flex flex-col items-center gap-1.5 transition-all';
+        } else {
+          btn.className = 'kids-mood-btn p-4 rounded-[16px] border-2 border-slate-200 bg-sand/50 hover:border-gold flex flex-col items-center gap-1.5 transition-all';
+        }
+      });
+    }
+
+    function rewardKidsStar() {
+      appState.kidsStars += 1;
+      saveState();
+      document.getElementById('kidsStarsCount').textContent = appState.kidsStars;
+    }
+
+    function renderDistortions() {
+      const container = document.getElementById('distortionChips');
+      container.innerHTML = '';
+
+      DISTORTIONS.forEach(d => {
+        const active = appState.selectedDistortions.includes(d.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = active ? `✓ ${d.name}` : d.name;
+        btn.className = active
+          ? 'px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold bg-coral text-white shadow-sm transition-all'
+          : 'px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-coral-soft transition-all';
+        btn.onclick = () => {
+          const idx = appState.selectedDistortions.indexOf(d.id);
+          if (idx > -1) appState.selectedDistortions.splice(idx, 1);
+          else appState.selectedDistortions.push(d.id);
+          saveState();
+          renderDistortions();
+          document.getElementById('socraticQuestionBox').innerHTML = `<strong>${d.name}:</strong> ${d.question}`;
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function fillAbcExample() {
+      document.getElementById('abcSituation').value = 'Recebi uma mensagem curta no trabalho pedindo para conversar amanhã.';
+      document.getElementById('abcEmotion').value = 'Ansiedade e tensão';
+      document.getElementById('abcIntensity').value = 80;
+      document.getElementById('abcIntensityLabel').textContent = '80%';
+      document.getElementById('abcThought').value = 'Fiz algo grave e vou receber uma crítica pesada.';
+      appState.selectedDistortions = ['catastrophizing', 'mindreading'];
+      renderDistortions();
+      document.getElementById('socraticQuestionBox').innerHTML = '<strong>Catastrofização:</strong> Pergunta socrática: "Além do pior cenário, qual é o desfecho mais realista para essa situação?"';
+      document.getElementById('abcAlternative').value = 'Existem dezenas de assuntos rotineiros para alinhar numa reunião rápida. Vou aguardar a conversa antes de tirar conclusões.';
+      saveState();
+    }
+
+    // =========================================================================
+    // ABA C: METAS SPORT & PASSOS
+    // =========================================================================
+    function addSportStep() {
+      const input = document.getElementById('newStepInput');
+      const text = input.value.trim();
+      if (!text) return;
+      appState.sportSteps.push({ text, done: false });
+      input.value = '';
+      saveState();
+      renderSportSteps();
+    }
+
+    function toggleSportStep(idx) {
+      appState.sportSteps[idx].done = !appState.sportSteps[idx].done;
+      saveState();
+      renderSportSteps();
+    }
+
+    function renderSportSteps() {
+      const list = document.getElementById('sportStepsList');
+      list.innerHTML = appState.sportSteps.map((step, idx) => `
+        <li class="flex items-center gap-3 p-3 rounded-[14px] bg-sand border border-slate-200">
+          <input type="checkbox" ${step.done ? 'checked' : ''} onchange="toggleSportStep(${idx})" class="w-4 h-4 accent-sage" />
+          <span class="text-xs sm:text-sm ${step.done ? 'line-through text-slate-400' : 'font-medium text-ink'}">${step.text}</span>
+        </li>
+      `).join('');
+    }
+
+    // =========================================================================
+    // RESUMO PARA DRA. MARAÍSA & INBOX EM TEMPO REAL
+    // =========================================================================
+    function completeAndSendSummary() {
+      const now = new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+      const lines = [
+        `ESPAÇO TCC • DRA. MARAÍSA`,
+        `Paciente: ${appState.patientName} (${appState.ageMode.toUpperCase()})`,
+        `Data/Hora: ${now}`,
+        `----------------------------------------`
+      ];
+
+      // Decisões
+      const decTopic = document.getElementById('decTopic').value.trim();
+      const worst = document.getElementById('whatIfWorst').value.trim();
+      const likely = document.getElementById('whatIfLikely').value.trim();
+      if (decTopic || appState.decisions.pros.length || appState.decisions.cons.length || worst) {
+        const prosSum = appState.decisions.pros.reduce((a, b) => a + b.weight, 0);
+        const consSum = appState.decisions.cons.reduce((a, b) => a + b.weight, 0);
+        lines.push(`⚖️ TOMADA DE DECISÕES:`);
+        if (decTopic) lines.push(`• Dilema: ${decTopic}`);
+        lines.push(`• Balança: Prós (${prosSum} pts) vs Contras (${consSum} pts)`);
+        if (worst) lines.push(`• Pior cenário imaginado: ${worst}`);
+        if (likely) lines.push(`• Cenário mais provável: ${likely}`);
+        lines.push(``);
+      }
+
+      // Pensamentos & Emoções
+      if (appState.ageMode === 'kids') {
+        const happened = document.getElementById('kidsWhatHappened').value.trim();
+        const calm = document.getElementById('kidsCalmAction').value.trim();
+        lines.push(`🧸 EMOCIONÁRIO KIDS:`);
+        lines.push(`• Emoção escolhida: ${appState.kidsMood || 'Não selecionada'}`);
+        if (happened) lines.push(`• O que aconteceu: ${happened}`);
+        if (calm) lines.push(`• O que ajuda a acalmar: ${calm}`);
+        lines.push(`• Estrelas de Coragem: ${appState.kidsStars}`);
+        lines.push(``);
+      } else {
+        const sit = document.getElementById('abcSituation').value.trim();
+        const emo = document.getElementById('abcEmotion').value.trim();
+        const inten = document.getElementById('abcIntensity').value;
+        const tho = document.getElementById('abcThought').value.trim();
+        const alt = document.getElementById('abcAlternative').value.trim();
+        if (sit || emo || tho || alt) {
+          lines.push(`🧠 REGISTRO ABC:`);
+          if (sit) lines.push(`• Situação (A): ${sit}`);
+          if (emo) lines.push(`• Emoção: ${emo} (${inten}%)`);
+          if (tho) lines.push(`• Pensamento Automático (B): "${tho}"`);
+          if (alt) lines.push(`• Pensamento Alternativo (C): "${alt}"`);
+          lines.push(``);
+        }
+      }
+
+      // Metas SPORT
+      const strengths = document.getElementById('patientStrengths').value.trim();
+      const goal = document.getElementById('patientSportGoal').value.trim();
+      if (strengths || goal) {
+        lines.push(`🎯 DESENVOLVIMENTO & METAS SPORT:`);
+        if (strengths) lines.push(`• Pontos fortes: ${strengths}`);
+        if (goal) lines.push(`• Meta SPORT: ${goal}`);
+        lines.push(``);
+      }
+
+      const fullSummary = lines.join('\n');
+
+      // Salva na caixa de entrada da Dra. Maraísa
+      appState.inbox.unshift({
+        id: Date.now(),
+        patient: appState.patientName,
+        date: now,
+        mode: appState.ageMode,
+        content: fullSummary
+      });
+      saveState();
+
+      document.getElementById('summaryModalTextarea').value = fullSummary;
+      document.getElementById('copySuccessToast').classList.add('hidden');
+      document.getElementById('modalSummary').classList.remove('hidden');
+    }
+
+    function copySummaryToClipboard() {
+      const textarea = document.getElementById('summaryModalTextarea');
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        document.getElementById('copySuccessToast').classList.remove('hidden');
+      } catch (e) {
+        // Fallback silencioso
+      }
+    }
+
+    function renderInbox() {
+      const container = document.getElementById('therapistInboxList');
+      if (!appState.inbox || appState.inbox.length === 0) {
+        container.innerHTML = `
+          <div class="p-4 rounded-[14px] bg-sand border border-slate-200 text-xs sm:text-sm text-slate-500">
+            Nenhum resumo enviado ainda. Alterne para a <strong>"Visão do Paciente"</strong>, preencha um exercício e clique em <em>"Concluir e Enviar Resumo"</em> para testar a integração!
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = appState.inbox.map(item => `
+        <details class="rounded-[14px] border border-slate-200 bg-sand/50 p-4">
+          <summary class="cursor-pointer font-bold text-sm text-ink flex items-center justify-between">
+            <span>📄 ${item.patient} • ${item.date}</span>
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sage-soft text-sage-dark uppercase">${item.mode}</span>
+          </summary>
+          <pre class="mt-3 p-3.5 rounded-xl bg-white border border-slate-200 text-xs font-mono whitespace-pre-wrap text-slate-700">${item.content}</pre>
+        </details>
+      `).join('');
+    }
+
+    function clearInbox() {
+      appState.inbox = [];
+      saveState();
+      renderInbox();
+    }
+  </script>
+</body>
+</html>
